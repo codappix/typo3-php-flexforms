@@ -30,7 +30,7 @@ final class BeforeFlexFormDataStructureParsedEventListener
 
         if (is_array($dataStructure) === false) {
             throw new InvalidArgumentException(
-                'PHP FlexFrom file has to provide an arrey. ',
+                'PHP FlexFrom file has to provide an array. ',
                 1781008863
             );
         }
@@ -63,10 +63,10 @@ final class BeforeFlexFormDataStructureParsedEventListener
             );
         }
 
-        $configruationPath = 'TCA/' . $table . '/columns/' . $field . '/config/ds/' . $dataStructureKey;
+        $configurationPath = 'TCA/' . $table . '/columns/' . $field . '/config/ds/' . $dataStructureKey;
 
-        if (ArrayUtility::isValidPath($GLOBALS, $configruationPath) === false
-            || !is_string(ArrayUtility::getValueByPath($GLOBALS, $configruationPath))
+        if (ArrayUtility::isValidPath($GLOBALS, $configurationPath) === false
+            || !is_string(ArrayUtility::getValueByPath($GLOBALS, $configurationPath))
         ) {
             // This may happen for elements pointing to an unloaded extension -> catchable
             throw new InvalidIdentifierException(
@@ -76,7 +76,7 @@ final class BeforeFlexFormDataStructureParsedEventListener
             );
         }
 
-        $dataStructure = ArrayUtility::getValueByPath($GLOBALS, $configruationPath);
+        $dataStructure = ArrayUtility::getValueByPath($GLOBALS, $configurationPath);
 
         if (str_starts_with(trim($dataStructure), 'FILE:')) {
             $dataStructure = mb_substr(trim($dataStructure), 5);

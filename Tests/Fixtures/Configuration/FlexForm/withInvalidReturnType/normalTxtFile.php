@@ -1,1 +1,1 @@
-This ist a normal test file.
+This is a normal test file.

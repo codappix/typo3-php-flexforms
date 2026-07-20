@@ -1,6 +1,6 @@
 {
     "name": "codappix/typo3-php-flexforms",
-    "description": "Enables usage of PHP FlexForms withing TYPO3.",
+    "description": "Enables usage of PHP FlexForms within TYPO3.",
     "type": "typo3-cms-extension",
     "license": "GPL-2.0-or-later",
     "autoload": {

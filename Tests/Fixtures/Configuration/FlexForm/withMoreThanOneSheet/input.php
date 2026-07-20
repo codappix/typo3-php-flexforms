@@ -547,7 +547,7 @@ return [
                             'value' => 'default',
                         ],
                         1 => [
-                            'label' => 'Secondray',
+                            'label' => 'Secondary',
                             'value' => 'info',
                         ],
                         2 => [
