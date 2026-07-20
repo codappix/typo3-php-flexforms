@@ -49,6 +49,20 @@
             "phpstan/extension-installer": true
         },
         "lock": false,
+        "policy": {
+            "advisories": {
+                "ignore": {
+                    "typo3/cms-core": {
+                        "constraint": "^12.4",
+                        "reason": "In ELTs, we don't have access to."
+                    },
+                    "typo3/cms-backend": {
+                        "constraint": "^12.4",
+                        "reason": "In ELTs, we don't have access to."
+                    }
+                }
+            }
+        },
         "sort-packages": true
     },
     "scripts": {
