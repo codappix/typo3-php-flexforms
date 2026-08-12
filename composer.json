@@ -25,16 +25,16 @@
     },
     "require-dev": {
         "erickskrauch/php-cs-fixer-custom-fixers": "1.3.1",
-        "friendsofphp/php-cs-fixer": "^3.4",
+        "friendsofphp/php-cs-fixer": "3.95.18",
         "kubawerlos/php-cs-fixer-custom-fixers": "3.36.1",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.1",
-        "phpstan/phpstan-deprecation-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan": "2.2.8",
+        "phpstan/phpstan-deprecation-rules": "2.0.5",
+        "phpstan/phpstan-phpunit": "2.0.18",
         "phpunit/phpunit": "^11.5 || ^12.2",
+        "spaze/phpstan-disallowed-calls": "4.14.0",
         "tomasvotruba/cognitive-complexity": "^1.0",
-        "typo3/testing-framework": "^8.3",
-        "spaze/phpstan-disallowed-calls": "^4.12"
+        "typo3/testing-framework": "^8.3"
     },
     "extra": {
          "typo3/cms": {
