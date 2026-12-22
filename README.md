@@ -19,7 +19,7 @@ So this package should in general handle PHP FlexForms for TYPO3.
 The benefits we see:
 
 - field definitions are similar to TCA
-- use static code analysis software like PHPstan to validate dependencies
+- use static code analysis software like PHPStan to validate dependencies
 - use our standard coding guideline fixer
 - make use of includes or builder classes for common fields
 - easier override of existing PHP FlexForms through include and array merge
@@ -35,25 +35,25 @@ See our own tests for how to use, as they do nothing else.
    A FlexForm is a PHP file that returns an array.
 
    We have different examples in our test fixtures. Have a look to
-   `Test/Fixtures/Configuration/FlexForms/`
+   `Tests/Fixtures/Configuration/FlexForm/`
 
-2. Use the path to the PHP FlexForm file instead of the XML.
+2. Use the path to the PHP FlexForm file instead of the XML:
 
-```php
-        $GLOBALS['TCA'] = [
-            'tt_content' => [
-                'columns' => [
-                    'pi_flexform' => [
-                        'config' => [
-                            'ds' => [
-                                '*,typo3_php_flexform_test' => 'EXT:typo3_php_flexforms/Tests/Fixtures/Configuration/FlexForms/withOneSheet/input.php',
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-        ];
-```
+   ```php
+   $GLOBALS['TCA'] = [
+       'tt_content' => [
+           'columns' => [
+               'pi_flexform' => [
+                   'config' => [
+                       'ds' => [
+                           '*,my_extension_plugin' => 'FILE:EXT:my_extension/Configuration/FlexForm/Plugin.php',
+                       ],
+                   ],
+               ],
+           ],
+       ],
+   ];
+   ```
 
 TODO
 ====
