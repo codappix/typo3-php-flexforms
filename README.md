@@ -37,7 +37,29 @@ See our own tests for how to use, as they do nothing else.
    We have different examples in our test fixtures. Have a look to
    `Tests/Fixtures/Configuration/FlexForm/`
 
-2. Use the path to the PHP FlexForm file instead of the XML:
+2. Use the path to the PHP FlexForm file instead of the XML.
+
+   TYPO3 v14 uses the field's `ds`, optionally overridden per record type:
+
+   ```php
+   $GLOBALS['TCA'] = [
+       'tt_content' => [
+           'types' => [
+               'my_extension_plugin' => [
+                   'columnsOverrides' => [
+                       'pi_flexform' => [
+                           'config' => [
+                               'ds' => 'FILE:EXT:my_extension/Configuration/FlexForm/Plugin.php',
+                           ],
+                       ],
+                   ],
+               ],
+           ],
+       ],
+   ];
+   ```
+
+   TYPO3 v13 uses one entry per key within the field's `ds`:
 
    ```php
    $GLOBALS['TCA'] = [

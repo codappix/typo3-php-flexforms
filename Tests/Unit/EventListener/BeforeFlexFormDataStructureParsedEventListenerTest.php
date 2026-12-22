@@ -136,6 +136,96 @@ final class BeforeFlexFormDataStructureParsedEventListenerTest extends TestCase
         self::assertSame($expected, $event->getDataStructure());
     }
 
+    /**
+     * @param array<string, mixed> $tca
+     */
+    #[DataProvider('possibleRecordTypeConfigurations')]
+    #[Test]
+    public function resolvesFileForRecordType(array $tca): void
+    {
+        $GLOBALS['TCA'] = ['tt_content' => $tca];
+        $expected = include __DIR__ . '/../../Fixtures/Configuration/FlexForm/withOneSheet/expected.php';
+        $event = new BeforeFlexFormDataStructureParsedEvent([
+            'type' => 'tca',
+            'tableName' => 'tt_content',
+            'fieldName' => 'pi_flexform',
+            'dataStructureKey' => 'typo3_php_flexform_test',
+        ]);
+
+        $subject = new BeforeFlexFormDataStructureParsedEventListener();
+        $subject($event);
+
+        self::assertSame($expected, $event->getDataStructure());
+    }
+
+    public static function possibleRecordTypeConfigurations(): iterable
+    {
+        $inputFile = __DIR__ . '/../../Fixtures/Configuration/FlexForm/withOneSheet/input.php';
+
+        yield 'without override' => [
+            'tca' => [
+                'columns' => [
+                    'pi_flexform' => [
+                        'config' => [
+                            'ds' => $inputFile,
+                        ],
+                    ],
+                ],
+            ],
+        ];
+        yield 'with override' => [
+            'tca' => [
+                'columns' => [
+                    'pi_flexform' => [
+                        'config' => [
+                            'ds' => '<T3DataStructure></T3DataStructure>',
+                        ],
+                    ],
+                ],
+                'types' => [
+                    'typo3_php_flexform_test' => [
+                        'columnsOverrides' => [
+                            'pi_flexform' => [
+                                'config' => [
+                                    'ds' => $inputFile,
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    #[Test]
+    public function resolvesFileForNumericRecordType(): void
+    {
+        $inputFile = __DIR__ . '/../../Fixtures/Configuration/FlexForm/withOneSheet/input.php';
+        $GLOBALS['TCA'] = [
+            'tt_content' => [
+                'columns' => [
+                    'pi_flexform' => [
+                        'config' => [
+                            'ds' => $inputFile,
+                        ],
+                    ],
+                ],
+            ],
+        ];
+        $expected = include __DIR__ . '/../../Fixtures/Configuration/FlexForm/withOneSheet/expected.php';
+        $event = new BeforeFlexFormDataStructureParsedEvent([
+            'type' => 'tca',
+            'tableName' => 'tt_content',
+            'fieldName' => 'pi_flexform',
+            'dataStructureKey' => 0,
+        ]);
+
+        $subject = new BeforeFlexFormDataStructureParsedEventListener();
+        $subject($event);
+
+        self::assertSame($expected, $event->getDataStructure());
+    }
+
     #[Test]
     public function ignoresIdentifierOfOtherType(): void
     {

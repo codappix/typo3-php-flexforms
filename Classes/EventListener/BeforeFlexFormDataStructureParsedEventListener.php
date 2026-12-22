@@ -40,18 +40,20 @@ final class BeforeFlexFormDataStructureParsedEventListener
 
     private static function getDefaultStructureForIdentifier(array $identifier): string
     {
-        if (empty($identifier['tableName'])
-            || empty($identifier['fieldName'])
-            || empty($identifier['dataStructureKey'])
-        ) {
+        $table = $identifier['tableName'] ?? '';
+        $field = $identifier['fieldName'] ?? '';
+        $dataStructureKey = $identifier['dataStructureKey'] ?? '';
+        // TYPO3 v14 uses record types as key, which may be numeric, e.g. 0 of sys_file_storage.
+        if (is_int($dataStructureKey)) {
+            $dataStructureKey = (string) $dataStructureKey;
+        }
+
+        if ($table === '' || $field === '' || $dataStructureKey === '') {
             throw new RuntimeException(
                 'Incomplete "tca" based identifier: ' . json_encode($identifier),
                 1478113471
             );
         }
-        $table = $identifier['tableName'];
-        $field = $identifier['fieldName'];
-        $dataStructureKey = $identifier['dataStructureKey'];
 
         if (is_string($table) === false
             || is_string($field) === false
@@ -63,11 +65,8 @@ final class BeforeFlexFormDataStructureParsedEventListener
             );
         }
 
-        $configurationPath = 'TCA/' . $table . '/columns/' . $field . '/config/ds/' . $dataStructureKey;
-
-        if (ArrayUtility::isValidPath($GLOBALS, $configurationPath) === false
-            || !is_string(ArrayUtility::getValueByPath($GLOBALS, $configurationPath))
-        ) {
+        $dataStructure = self::findDataStructure($table, $field, $dataStructureKey);
+        if ($dataStructure === null) {
             // This may happen for elements pointing to an unloaded extension -> catchable
             throw new InvalidIdentifierException(
                 'Specified identifier ' . json_encode($identifier) . ' does not resolve to a valid'
@@ -76,14 +75,43 @@ final class BeforeFlexFormDataStructureParsedEventListener
             );
         }
 
-        $dataStructure = ArrayUtility::getValueByPath($GLOBALS, $configurationPath);
-
         if (str_starts_with(trim($dataStructure), 'FILE:')) {
             $dataStructure = mb_substr(trim($dataStructure), 5);
             $dataStructure = GeneralUtility::getFileAbsFileName($dataStructure);
         }
 
         return $dataStructure;
+    }
+
+    private static function findDataStructure(
+        string $table,
+        string $field,
+        string $dataStructureKey
+    ): ?string {
+        $configurationPaths = [
+            // TYPO3 v14 uses the record type as key, with an optional override per type.
+            'TCA/' . $table . '/types/' . $dataStructureKey . '/columnsOverrides/' . $field . '/config/ds',
+            'TCA/' . $table . '/columns/' . $field . '/config/ds',
+            // TYPO3 v13 holds one data structure per key within the field.
+            'TCA/' . $table . '/columns/' . $field . '/config/ds/' . $dataStructureKey,
+        ];
+
+        // TYPO3 v14 passes the TCA to FlexFormTools, but not to this event.
+        // $GLOBALS['TCA'] is complete, as core sets it before building the TCA schema.
+        // The TcaSchemaFactory is no option, as core dispatches this event while building it.
+        // Switch once the event provides the TCA, or once core removes $GLOBALS['TCA'].
+        foreach ($configurationPaths as $configurationPath) {
+            if (ArrayUtility::isValidPath($GLOBALS, $configurationPath) === false) {
+                continue;
+            }
+
+            $dataStructure = ArrayUtility::getValueByPath($GLOBALS, $configurationPath);
+            if (is_string($dataStructure)) {
+                return $dataStructure;
+            }
+        }
+
+        return null;
     }
 
     private static function enrichDataStructure(array $dataStructure): array
