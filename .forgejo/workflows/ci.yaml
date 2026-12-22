@@ -77,3 +77,8 @@ jobs:
 
       - name: 'PHPUnit Tests'
         run: 'composer project:test:unit'
+
+      - name: 'PHPUnit Functional Tests'
+        env:
+          typo3DatabaseDriver: 'pdo_sqlite'
+        run: 'composer project:test:functional'
