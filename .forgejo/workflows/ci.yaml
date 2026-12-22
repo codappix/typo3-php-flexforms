@@ -55,6 +55,8 @@ jobs:
             typo3-version: '^13.4'
           - php-version: '8.5'
             typo3-version: '^13.4'
+          - php-version: '8.6'
+            typo3-version: '^13.4'
     steps:
       - uses: 'actions/checkout@v6'
 
