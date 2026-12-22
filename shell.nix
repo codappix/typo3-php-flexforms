@@ -4,7 +4,7 @@
 }:
 
 let
-  php = pkgs.php82.buildEnv {
+  php = phps.packages.${builtins.currentSystem}.php82.buildEnv {
     extensions = { enabled, all }: enabled ++ (with all; [
       xdebug
     ]);
