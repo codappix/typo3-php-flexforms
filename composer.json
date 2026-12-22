@@ -63,6 +63,7 @@
         "project:cgl:fix": "php-cs-fixer fix --using-cache=no",
         "project:lint:php": "find ./*.php Classes Configuration Tests -name '*.php' -print0 | xargs -0 -n 1 -P 4 php -l",
         "project:phpstan": "phpstan analyse -c phpstan.neon --memory-limit 256M",
-        "project:test:unit": "phpunit --display-all-issues"
+        "project:test:functional": "phpunit --display-all-issues --testsuite functional",
+        "project:test:unit": "phpunit --display-all-issues --testsuite unit"
     }
 }

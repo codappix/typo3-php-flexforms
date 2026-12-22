@@ -9,7 +9,9 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use TYPO3\CMS\Core\Configuration\Event\BeforeFlexFormDataStructureParsedEvent;
+use TYPO3\CMS\Core\Configuration\FlexForm\Exception\InvalidIdentifierException;
 
 final class BeforeFlexFormDataStructureParsedEventListenerTest extends TestCase
 {
@@ -132,6 +134,70 @@ final class BeforeFlexFormDataStructureParsedEventListenerTest extends TestCase
         $subject($event);
 
         self::assertSame($expected, $event->getDataStructure());
+    }
+
+    #[Test]
+    public function ignoresIdentifierOfOtherType(): void
+    {
+        $event = new BeforeFlexFormDataStructureParsedEvent([
+            'type' => 'file',
+        ]);
+
+        $subject = new BeforeFlexFormDataStructureParsedEventListener();
+        $subject($event);
+
+        self::assertNull($event->getDataStructure());
+    }
+
+    #[Test]
+    public function ignoresXmlDataStructure(): void
+    {
+        self::configureFlexFormDataStructureFile('<T3DataStructure></T3DataStructure>');
+
+        $event = new BeforeFlexFormDataStructureParsedEvent([
+            'type' => 'tca',
+            'tableName' => 'tt_content',
+            'fieldName' => 'pi_flexform',
+            'dataStructureKey' => '*,typo3_php_flexform_test',
+        ]);
+
+        $subject = new BeforeFlexFormDataStructureParsedEventListener();
+        $subject($event);
+
+        self::assertNull($event->getDataStructure());
+    }
+
+    #[Test]
+    public function throwsOnIncompleteIdentifier(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionCode(1478113471);
+
+        $event = new BeforeFlexFormDataStructureParsedEvent([
+            'type' => 'tca',
+            'tableName' => 'tt_content',
+        ]);
+
+        $subject = new BeforeFlexFormDataStructureParsedEventListener();
+        $subject($event);
+    }
+
+    #[Test]
+    public function throwsOnUnknownDataStructure(): void
+    {
+        $this->expectException(InvalidIdentifierException::class);
+        $this->expectExceptionCode(1478105491);
+
+        $GLOBALS['TCA'] = [];
+        $event = new BeforeFlexFormDataStructureParsedEvent([
+            'type' => 'tca',
+            'tableName' => 'tt_content',
+            'fieldName' => 'pi_flexform',
+            'dataStructureKey' => '*,typo3_php_flexform_test',
+        ]);
+
+        $subject = new BeforeFlexFormDataStructureParsedEventListener();
+        $subject($event);
     }
 
     private static function configureFlexFormDataStructureFile(string $inputFile): void
